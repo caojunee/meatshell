@@ -894,3 +894,9 @@ msgstr "Uploaded"
 
 msgid "Downloaded"
 msgstr "Downloaded"
+
+msgid "Right-click copy or paste"
+msgstr "Right-click copy or paste"
+
+msgid "Copy selection, otherwise paste. Shift+right-click opens the menu. Multiline paste confirmation still applies."
+msgstr "Copy selection, otherwise paste. Shift+right-click opens the menu. Multiline paste confirmation still applies."
