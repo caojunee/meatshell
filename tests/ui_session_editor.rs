@@ -56,6 +56,13 @@ slint::slint! {
         in-out property <string> host: "target.example.invalid";
         in-out property <string> user: "demo";
         in-out property <string> auth: "password";
+        in-out property <string> kind: "ssh";
+        in-out property <bool> x11-enabled: false;
+        in-out property <string> x11-display;
+        in-out property <string> x11-xauthority;
+        out property <bool> saved-x11-enabled;
+        out property <string> saved-x11-display;
+        out property <string> saved-x11-xauthority;
         callback save-current();
         save-current => { editor.submit-current(); }
         init => {
@@ -66,6 +73,9 @@ slint::slint! {
             is-editing: true;
             test-status <=> root.test-status;
             submit(draft) => { root.submit-count += 1; }
+                root.saved-x11-enabled = draft.x11-forwarding-enabled;
+                root.saved-x11-display = draft.x11-display;
+                root.saved-x11-xauthority = draft.x11-xauthority;
             stop-test => { root.stop-count += 1; }
             closed => { root.closed-count += 1; }
             connection-draft-changed => { root.changed-count += 1; }
@@ -76,6 +86,10 @@ slint::slint! {
             draft-host <=> root.host;
             draft-user <=> root.user;
             draft-auth <=> root.auth;
+            draft-kind: root.kind;
+            draft-x11-forwarding-enabled <=> root.x11-enabled;
+            draft-x11-display <=> root.x11-display;
+            draft-x11-xauthority <=> root.x11-xauthority;
             draft-note: "Example route, no real credentials";
             allow-secret-reveal: true;
             jump-choices: ["Select a jump host", "Bastion A (demo@a.example.invalid:22)", "Bastion B (demo@b.example.invalid:22)"];
@@ -506,4 +520,44 @@ fn editing_connection_fields_invalidates_the_test_snapshot() {
             changes = ui.get_changed_count();
         }
     }).join().unwrap();
+}
+
+#[test]
+fn x11_forwarding_fields_reach_saved_draft_and_invalidate_snapshot() {
+    std::thread::spawn(|| {
+        let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+        slint::platform::set_platform(Box::new(Backend {
+            window,
+            clipboard: Rc::default(),
+        }))
+        .unwrap();
+        let ui = DialogFixture::new().unwrap();
+        slint::platform::update_timers_and_animations();
+
+        let mut changes = ui.get_changed_count();
+        ui.set_x11_enabled(true);
+        slint::platform::update_timers_and_animations();
+        assert!(ui.get_changed_count() > changes);
+        changes = ui.get_changed_count();
+
+        ui.set_x11_display("localhost:10.0".into());
+        slint::platform::update_timers_and_animations();
+        assert!(ui.get_changed_count() > changes);
+        changes = ui.get_changed_count();
+
+        ui.set_x11_xauthority("/tmp/custom.Xauthority".into());
+        slint::platform::update_timers_and_animations();
+        assert!(ui.get_changed_count() > changes);
+
+        ui.invoke_save_current();
+        assert_eq!(ui.get_submit_count(), 1);
+        assert!(ui.get_saved_x11_enabled());
+        assert_eq!(ui.get_saved_x11_display().as_str(), "localhost:10.0");
+        assert_eq!(
+            ui.get_saved_x11_xauthority().as_str(),
+            "/tmp/custom.Xauthority"
+        );
+    })
+    .join()
+    .unwrap();
 }

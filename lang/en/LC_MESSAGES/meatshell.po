@@ -375,8 +375,8 @@ msgstr "Search history"
 msgid "Port forwarding"
 msgstr "Port forwarding"
 
-msgid "Advanced (encoding, proxy, tunnels)"
-msgstr "Advanced (encoding, proxy, tunnels)"
+msgid "Advanced (encoding, proxy, tunnels, X11 forwarding)"
+msgstr "Advanced (encoding, proxy, tunnels, X11 forwarding)"
 
 msgid "Terminal character encoding"
 msgstr "Terminal character encoding"
@@ -467,6 +467,23 @@ msgstr "Dynamic forward (SOCKS5): this computer opens a local SOCKS5 proxy; poin
 
 msgid "Remote forward: the server opens a port that comes back through SSH to a target this computer can reach. Example: server :9000 → your 127.0.0.1:3000."
 msgstr "Remote forward: the server opens a port that comes back through SSH to a target this computer can reach. Example: server :9000 → your 127.0.0.1:3000."
+msgid "X11 forwarding"
+msgstr "X11 forwarding"
+
+msgid "Enable X11 forwarding"
+msgstr "Enable X11 forwarding"
+
+msgid "DISPLAY"
+msgstr "DISPLAY"
+
+msgid ":0.0 (Leave blank to use environment variables)"
+msgstr ":0.0 (Leave blank to use environment variables)"
+
+msgid "XAUTHORITY"
+msgstr "XAUTHORITY"
+
+msgid ".Xauthority (Leave blank to use environment variables)"
+msgstr ".Xauthority (Leave blank to use environment variables)"
 
 msgid "meatshell — a lightweight Rust + Slint SSH client by 'lil meatball'"
 msgstr "meatshell — a lightweight Rust + Slint SSH client by 'lil meatball'"
