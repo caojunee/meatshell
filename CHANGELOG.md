@@ -36,6 +36,8 @@ All notable changes are documented here. 本文件记录所有重要变更。
 
 - **修复 alt+tab 切走再切回后终端不响应滚轮和点击。** 按住鼠标键时切换窗口，Windows 会直接断开鼠标捕获而不发送松开事件，winit 只重置捕获计数、不补发 Released，于是 Slint 的鼠标 grab 一直挂在按下时的元素上：之后的滚轮和点击都被路由给它、不再做命中测试，终端对两者都不再响应。现在窗口失焦时会派发 `PointerExited` 清掉 grab 和 hover 状态，鼠标移回来即恢复。
 - **Fix the terminal ignoring the wheel and clicks after alt+tab.** Switching windows while a mouse button is held makes Windows break the mouse capture without sending a release, and winit only resets its capture count instead of synthesizing the Released event, so Slint's mouse grab stays on the element that was pressed: later wheel and click events are routed to it without hit-testing, and the terminal stops reacting to both. Losing window focus now dispatches `PointerExited`, clearing the grab and hover state; the next mouse move restores them.
+- **远端 GPU 实时监控。** 已连接的 Linux 服务器若安装了 NVIDIA 驱动，侧栏会新增一行 GPU：进度条显示所有显卡中最高的利用率，右侧显示显存总用量，多卡时追加 `×N`。系统信息窗口新增 GPU 状态表，逐卡显示型号、利用率、显存和显存占用。没有 NVIDIA 工具或查询失败时整块自动隐藏，不影响 CPU / 内存监控；`nvidia-smi` 连续无输出时停止调用，不会在无可用驱动的主机上反复占用资源。
+- **Live remote GPU monitoring.** For a connected Linux server with NVIDIA drivers, the sidebar gains a GPU row: the bar shows the highest utilization across cards, the label shows total VRAM, and multi-GPU servers append `×N`. The system-info window gains a GPU status table with per-card name, utilization, VRAM and VRAM usage. Without NVIDIA tooling, or when the query fails, the row hides itself and CPU/memory monitoring is unaffected; repeated empty `nvidia-smi` output stops the query instead of respawning it on hosts with no usable driver.
 
 ## [0.8.5] - 2026-11-25
 

@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use crate::ssh::{NetConnection, ProcInfo, SystemDetails};
+use crate::ssh::{GpuSample, NetConnection, ProcInfo, SystemDetails};
 
 use sysinfo::{Disks, Networks, System};
 
@@ -52,6 +52,8 @@ pub(crate) struct TabStatus {
     pub(crate) disks: Vec<(String, u64, u64)>,
     pub(crate) procs: Vec<ProcInfo>,
     pub(crate) net_conns: Vec<NetConnection>,
+    /// Per-GPU samples from the dedicated GPU channel; empty when unavailable.
+    pub(crate) gpus: Vec<GpuSample>,
     pub(crate) sys: SystemDetails,
 }
 

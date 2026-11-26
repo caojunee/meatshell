@@ -124,7 +124,7 @@ use crate::resource::{SystemSampler, SystemSnapshot};
 use crate::session::{ConnectCtx, PendingCred, PendingHostKey, PendingMfa};
 use crate::sftp::{download_target_path, spawn_sftp, DownloadConflict, SftpHandles, SftpLastCwd};
 use crate::ssh::{
-    format_mtime, format_size, spawn_session, test_session_auth, NetConnection, ProcInfo,
+    format_mtime, format_size, spawn_session, test_session_auth, GpuSample, NetConnection, ProcInfo,
     SessionCommand, SessionEvent, SessionHandle, SystemDetails,
 };
 #[cfg(windows)]
