@@ -124,9 +124,8 @@ pub(super) fn refresh_panes(
                     })
                 })
                 .collect();
-            // Only the pane touching the top-right corner keeps room for the
-            // floating toolbar icons (#122).
-            let top_right = p.x + p.w >= cw - 0.5 && p.y <= 0.5;
+            // The toolbar icons moved into the custom title bar (#fork-ui), so
+            // no pane needs to reserve the top-right corner any more.
             PaneInfo {
                 id: p.id as i32,
                 x: p.x,
@@ -135,9 +134,7 @@ pub(super) fn refresh_panes(
                 h: p.h,
                 active_id: p.active.clone().into(),
                 focused: p.focused,
-                // Room for the seven top-right toolbar icons (30px each, incl. the
-                // pin #450 and Updates).
-                reserve_right: if top_right { 240.0 } else { 0.0 },
+                reserve_right: 0.0,
                 tabs: ModelRc::from(Rc::new(VecModel::from(tabs))),
             }
         })

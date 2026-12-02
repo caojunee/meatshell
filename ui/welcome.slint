@@ -576,27 +576,8 @@ export component Welcome inherits Rectangle {
         padding: root.compact ? 12px : 24px;
         spacing: root.compact ? 12px : 20px;
 
-        // Header (title + tagline) — pinned to the top at its natural height so
-        // it can't grab the stretch space and spread apart (seen on macOS); the
-        // quick-connect card below takes all the remaining height (#dock). Hidden
-        // in compact/sidebar mode.
-        if !root.compact : VerticalLayout {
-            vertical-stretch: 0;
-            alignment: start;
-            spacing: 4px;
-            Text {
-                text: "meatshell";
-                color: Theme.text-primary;
-                font-size: 28px;
-                font-weight: 700;
-            }
-            Text {
-                text: @tr("A lightweight and efficient Rust + Slint SSH client");
-                color: Theme.text-secondary;
-                font-size: Theme.fs-md;
-                wrap: no-wrap;
-            }
-        }
+        // No page header: the app name/tagline already live in the title bar, and
+        // the cards should own the full height of the tab (#fork-ui).
 
         // Two-card layout (#fork): 服务器链接 (saved sessions, left) next to
         // 历史链接 (recently used, right). The quick-connect card keeps all

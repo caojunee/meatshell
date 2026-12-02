@@ -559,14 +559,22 @@ export component AppWindow inherits Window {
         : root.drag-ny > 0.78 ? "bottom"
         : "";
     callback persist-sidebar-dock(string);
-    // The top-right toolbar icons float over the tab row; when the sidebar docks
-    // top/right it covers that corner, so shift the icons to stay over the tabs.
+    // When a panel docks to the right/top edge the icons shift so they never sit
+    // over the drag handle (#dock).
     property <length> toolbar-x-off:
         root.dock-right-gap + 4px;
     property <length> toolbar-y-off:
         root.dock-top-gap;
+    // The app toolbar icons live *inside* the custom title bar (top-right, just
+    // left of the window controls) — the tab row below stays free for tabs
+    // (#fork-ui). Without a custom title bar (macOS) they keep floating at the
+    // very top of the client area.
     property <length> toolbar-y:
-        (root.custom-titlebar ? 43px : 5px + root.titlebar-inset) + root.toolbar-y-off;
+        (root.custom-titlebar ? 6px : 5px + root.titlebar-inset) + root.toolbar-y-off;
+    // Room for the three 46px window buttons (minimise / maximise / close) plus a
+    // small gap, so the icon cluster never slides under them.
+    property <length> toolbar-right-inset:
+        root.custom-titlebar ? 146px : 0px;
     in-out property <bool> about-open: false;     // centered About dialog
     callback open-repo();                          // open the project's GitHub page
     in-out property <bool> shortcuts-open: false; // centered keyboard-shortcuts dialog (#103)
@@ -2964,11 +2972,12 @@ export component AppWindow inherits Window {
         }
     }
 
-    // App toolbar icons (settings/download/theme/sync). They sit at the top-right
-    // of the tab row — below the custom title bar when frameless (y offset), or
-    // at the very top on macOS where the native title bar is separate (#119).
+    // App toolbar icons (settings/download/theme/sync). They sit inside the custom
+    // title bar, right-aligned before the window controls, so the tab row below is
+    // free for tabs (#fork-ui). On macOS (native title bar) they float at the very
+    // top of the client area instead (#119).
     IconBtn {
-        x: root.width - 34px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 34px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: "\u{E8B8}";
         tooltip: root.lang-en ? "Settings" : "设置";
@@ -2976,7 +2985,7 @@ export component AppWindow inherits Window {
         clicked => { root.settings-open = !root.settings-open; root.download-open = false; root.ssh-import-hint = ""; }
     }
     IconBtn {
-        x: root.width - 64px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 64px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: "\u{E8D5}";   // Material "swap_vert" — symmetrical up+down arrows, clearer "transfer" semantic
         tooltip: @tr("Transfers manager");
@@ -2992,7 +3001,7 @@ export component AppWindow inherits Window {
     // own background via `breathe: root.has-active-transfers` above, so the
     // icon stays clean and no stray dot shows over the toolbar (#breathing-light).
     IconBtn {
-        x: root.width - 94px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 94px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: Theme.dark ? "\u{E518}" : "\u{E51C}";
         icon-color: Theme.dark ? #f5c542 : #5856d6;
@@ -3000,7 +3009,7 @@ export component AppWindow inherits Window {
         clicked => { root.toggle-theme(); }
     }
     IconBtn {
-        x: root.width - 124px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 124px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: "\u{E627}";
         icon-color: root.sync-input ? Theme.accent : Theme.text-secondary;
@@ -3011,7 +3020,7 @@ export component AppWindow inherits Window {
         clicked => { root.sync-input = !root.sync-input; root.set-sync-input(root.sync-input); }
     }
     IconBtn {
-        x: root.width - 154px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 154px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: "\u{E86F}";   // Material "code" — command bar
         active: !root.cmd-bar-hidden;
@@ -3021,7 +3030,7 @@ export component AppWindow inherits Window {
         clicked => { root.cmd-bar-hidden = !root.cmd-bar-hidden; root.set-cmd-bar-hidden(root.cmd-bar-hidden); }
     }
     IconBtn {
-        x: root.width - 184px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 184px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: "\u{F10D}";   // Material "push_pin" — always on top (#450)
         icon-color: root.pinned ? Theme.accent : Theme.text-secondary;
@@ -3034,7 +3043,7 @@ export component AppWindow inherits Window {
     // Updates: a quiet red dot instead of a popup banner when a newer release
     // is found; clicking opens Settings → Updates, which holds every action.
     IconBtn {
-        x: root.width - 214px - root.toolbar-x-off; y: root.toolbar-y;
+        x: root.width - 214px - root.toolbar-x-off - root.toolbar-right-inset; y: root.toolbar-y;
         visible: !root.term-fullscreen;
         icon: "\u{E2C0}";   // Material "cloud_download"
         badge: root.update-available;
@@ -3127,8 +3136,8 @@ export component AppWindow inherits Window {
     Rectangle {
         // Follow the download button (shifts with the toolbar when the resource
         // panel docks right/top) (#dock).
-        x: parent.width - 364px - root.toolbar-x-off;
-        y: (root.custom-titlebar ? 78px : 40px + root.titlebar-inset) + root.toolbar-y-off;
+        x: parent.width - 364px - root.toolbar-x-off - root.toolbar-right-inset;
+        y: (root.custom-titlebar ? 40px : 40px + root.titlebar-inset) + root.toolbar-y-off;
         width: root.dl-w;
         height: root.dl-h;
         visible: root.download-open;
@@ -3409,8 +3418,8 @@ export component AppWindow inherits Window {
         // Follow the gear button: it shifts by toolbar-x/y-off when the resource
         // panel docks right/top, so the menu must shift the same amount or it ends
         // up floating over the resource panel (#dock).
-        x: parent.width - 196px - root.toolbar-x-off;
-        y: (root.custom-titlebar ? 78px : 40px + root.titlebar-inset) + root.toolbar-y-off;
+        x: parent.width - 196px - root.toolbar-x-off - root.toolbar-right-inset;
+        y: (root.custom-titlebar ? 40px : 40px + root.titlebar-inset) + root.toolbar-y-off;
         width: 198px;
         // Size to the menu's content so adding/removing items (or the
         // ~/.ssh/config import hint expanding) never overflows the card (#150-fix).
