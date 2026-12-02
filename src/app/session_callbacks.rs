@@ -850,9 +850,6 @@ pub(super) fn wire_session_callbacks(
             let existing = store.borrow().get(&id).cloned();
             let mut new_session = session_from_draft(&draft, existing.as_ref(), forwards, triggers);
             link_draft_credential(&store.borrow(), &draft, &mut new_session);
-                    return;
-                }
-            }
             if let Err(err) = store.borrow().resolve_jump_chain(&new_session) {
                 if let Some(w) = weak.upgrade() {
                     w.set_dialog_test_status(err.to_string().into());

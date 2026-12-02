@@ -249,14 +249,15 @@ fn normalize_hex_color(value: &str) -> Option<String> {
 }
 
 /// A brand-new config (no file yet, or the old one was corrupt). Seeds the
-/// new-user default layout (#new-user-defaults): ms wallpaper, welcome page as
-/// a left sidebar, resource panel docked right, 15% wallpaper transparency, and
-/// marks the migration done so it isn't re-applied.
+/// new-user default layout (#new-user-defaults): light wallpaper, resource
+/// monitor docked LEFT, no welcome sidebar (the session list lives in the
+/// welcome tab together with the recent-connections card), 15% wallpaper
+/// transparency, and marks the migration done so it isn't re-applied.
 fn fresh_config() -> ConfigFile {
     ConfigFile {
-        wallpaper: "builtin:ms".to_string(),
-        welcome_as_sidebar: true,
-        sidebar_dock: "right".to_string(),
+        wallpaper: "builtin:light".to_string(),
+        welcome_as_sidebar: false,
+        sidebar_dock: "left".to_string(),
         wallpaper_overlay: DEFAULT_WALLPAPER_OVERLAY,
         defaults_rev: DEFAULTS_REV,
         ..ConfigFile::default()
@@ -304,6 +305,27 @@ fn migrate_defaults(cfg: &mut ConfigFile) -> bool {
         && (cfg.wallpaper_overlay - PREVIOUS_DEFAULT_WALLPAPER_OVERLAY).abs() < 0.005
     {
         cfg.wallpaper_overlay = DEFAULT_WALLPAPER_OVERLAY;
+    }
+    // rev 4: light wallpaper by default, resource monitor docked LEFT and no
+    // welcome sidebar — the session list moved into the welcome tab next to
+    // the recent-connections card. Only advance users still on the previous
+    // defaults; deliberate choices keep stick.
+    if cfg.defaults_rev < 4 {
+        // Still on the ms default wallpaper → light. A custom path, "none"
+        // or any other built-in means the user chose it, so leave it.
+        if cfg.wallpaper == "builtin:ms" {
+            cfg.wallpaper = "builtin:light".to_string();
+        }
+        // Still on the welcome-as-sidebar default → show the session list in
+        // the welcome tab instead.
+        if cfg.welcome_as_sidebar {
+            cfg.welcome_as_sidebar = false;
+        }
+        // Never moved the resource panel (still the rev-1 right default) →
+        // back to the left edge.
+        if cfg.sidebar_dock.trim() == "right" {
+            cfg.sidebar_dock = "left".to_string();
+        }
     }
     cfg.defaults_rev = DEFAULTS_REV;
     true

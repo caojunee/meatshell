@@ -4,11 +4,9 @@ use tokio::task::JoinHandle;
 use crate::config::PortForward;
 
 use super::{
-    CredentialResponder, HostKeyResponder, MfaResponder, NetConnection, ProcInfo,
+    CredentialResponder, GpuSample, HostKeyResponder, MfaResponder, NetConnection, ProcInfo,
     ProcessKillResult, RemoteEntry, RemoteTreeNode, RuntimeTunnelInfo, SessionCommand,
     SystemDetails,
-    CredentialResponder, GpuSample, HostKeyResponder, MfaResponder, ProcInfo, ProcessKillResult,
-    RemoteEntry, RemoteTreeNode, RuntimeTunnelInfo, SessionCommand, SystemDetails,
 };
 
 /// Events emitted back to the UI thread.
