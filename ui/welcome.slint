@@ -573,7 +573,10 @@ export component Welcome inherits Rectangle {
     }
 
     VerticalLayout {
-        padding: root.compact ? 12px : 24px;
+        // Even 16px inset on all four sides: with the page header gone the old
+        // 24px top gap stacked on top of the 36px tab strip and read as a large
+        // empty band above the cards (#fork-ui).
+        padding: root.compact ? 12px : 16px;
         spacing: root.compact ? 12px : 20px;
 
         // No page header: the app name/tagline already live in the title bar, and
