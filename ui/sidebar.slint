@@ -11,8 +11,8 @@ export struct DiskInfo {
 
 // --- StatRow ---------------------------------------------------------------
 // One resource metric: label + percentage + used/total on the first line, a
-// slim bar underneath. Keeping the numbers out of the bar keeps both legible
-// and lets the bar use the full width.
+// slim bar underneath with no text on it and no figure repeated below — the
+// numbers live on the header line only, so the row stays two lines tall.
 component StatRow inherits VerticalLayout {
     in property <string> label;
     in property <float> percent; // 0.0 .. 1.0
@@ -72,26 +72,6 @@ component StatRow inherits VerticalLayout {
             border-radius: 2px;
             animate width { duration: 500ms; easing: ease-out; }
         }
-
-        Text {
-            x: 6px;
-            text: root.percent-na ? "—" : Math.round(percent * 100) + "%";
-            color: Theme.text-primary;
-            font-size: Theme.fs-xs;
-            vertical-alignment: center;
-            height: parent.height;
-        }
-    }
-
-    // Used/total figure, right-aligned; reserve width so it never gets clipped.
-    Text {
-        text: detail;
-        color: Theme.text-muted;
-        font-size: Theme.fs-xs;
-        horizontal-stretch: 1;
-        min-width: 64px;
-        horizontal-alignment: right;
-        vertical-alignment: center;
     }
 }
 
