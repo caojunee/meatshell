@@ -3,8 +3,16 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
-## [0.8.4] - 2026-11-16
-## [Unreleased]
+## [0.8.5] - 2026-12-02
+
+- **默认布局：监控在左，连接入口集中到欢迎标签页。** 新建配置（或仍跟随默认值）时资源监控面板停靠在左侧，原先贴在左侧的快速连接卡片不再出现，主区域显示欢迎标签页：左边是已保存的服务器，右边是最近连接，点一下即在新标签页里连接。壁纸默认「简约浅」。升级时按 defaults_rev 4 迁移一次，手动改过布局的设置原样保留。
+- **Default layout: monitor on the left, connections on the welcome tab.** A fresh profile (or one still following the defaults) docks the resource monitor on the left and drops the quick-connect card that used to sit there; the main area shows the welcome tab with saved servers on the left and recent connections on the right, one click opening a new tab. The default wallpaper is the light theme. Upgrades migrate once through defaults_rev 4, and a layout you changed by hand is kept as it is.
+
+- **工具栏图标移入标题栏，欢迎页去掉大标题。** 设置、传输、主题、会话同步、命令栏、置顶、更新七个图标从标签行上浮的位置移进 38px 高的标题栏，右对齐排在窗口按钮之前，标签行因此用满整宽；设置与传输弹窗随之下移对齐。欢迎页删掉大标题与副标题，两张卡片占满整个高度，四周边距统一。
+- **Toolbar icons move into the title bar, and the welcome page loses its header.** The seven icons (settings, transfers, theme, session sync, command bar, pin, updates) move off the floating position above the tab row and into the 38px title bar, right-aligned before the window controls, so tabs use the full width; the Settings and Transfers popups follow them down. The welcome page drops the big title and tagline, both cards fill the whole height, and the inset is even on all four sides.
+
+- **侧栏资源条不再重复数字。** 每个资源条只保留标题行的数字（如 `CPU 12% · 3.1/16 GB`），条内的百分比文字和条下方的「已用 / 总量」行去掉，纵向更紧凑。
+- **The sidebar resource bars stop repeating their numbers.** Each bar keeps the figures on its title row only (`CPU 12% · 3.1/16 GB`); the percentage drawn inside the bar and the used/total row beneath it are gone, making the stack more compact.
 
 - **终端提示输入密码时可直接选用「认证管理」里的密码。** 当 `sudo`、`ssh`、`git`、`passwd` 等命令停在密码提示（行尾冒号、且前面写着 password / passphrase / 密码 / 口令）时，光标下方会浮出一个「认证管理」小面板，列出设置里保存的密码条目；点一下就填入该密码并回车，不必再手打。面板只认光标所在那一行，注释行、密码文件内容、正在输入的命令行、以及 vim/htop 这类全屏界面都不会误弹；Esc 关闭，且只接受鼠标点击填入——按键仍然全部交给 shell，所以手动输密码、直接回车都不会被打断。密钥与 SSH Agent 类型的条目不会出现在列表里（它们没有可填的密码）。
 - **Pick a saved credential when the terminal asks for a password.** When `sudo`, `ssh`, `git` or `passwd` stops at a password prompt (the line ends in a colon and names a password / passphrase / 密码 / 口令), a small Credentials panel opens under the cursor listing the logins saved in Settings; one click types that password and presses Return. Recognition only looks at the cursor's own line, so log lines, `passwd` file rows, a command being typed and full-screen programs such as vim or htop never trigger it. Esc closes it, and only a click fills — every keystroke still goes to the shell, so typing a password by hand or pressing Enter is never intercepted. Key and SSH-agent entries are left out: they have no password to fill.
