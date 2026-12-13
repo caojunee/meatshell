@@ -98,6 +98,32 @@ pub(super) fn update_welcome_tab(layout: &mut crate::layout::Layout, as_sidebar:
     }
 }
 
+/// Keep every pane that has a tab strip showing something (#fork-ui).
+///
+/// Closing the last session in a pane used to leave the pane with zero tabs,
+/// which renders as the bare strip plus the recent-connections pane — and
+/// closing the new-tab page itself in that state left a completely blank
+/// window with no way back except the "+" button. The fix is the convention
+/// every terminal emulator follows: an emptied pane gets the new-tab page back
+/// (in a single-pane window that is its only tab). Panes are never created
+/// empty, so "has no tabs" always means "needs the new-tab page".
+///
+/// A no-op while the welcome page lives in the sidebar: there the new-tab page
+/// is not a tab, and an empty pane legitimately shows recent connections.
+pub(super) fn ensure_new_tab_page(window: &AppWindow, layout: &mut crate::layout::Layout) {
+    if window.get_welcome_as_sidebar() || layout.leaf_of_tab("welcome").is_some() {
+        return;
+    }
+    let empty = layout
+        .flatten(0.0, 0.0, 1.0, 1.0)
+        .0
+        .into_iter()
+        .any(|p| p.tabs.is_empty());
+    if empty {
+        layout.add_tab("welcome".into());
+    }
+}
+
 pub(super) fn refresh_panes(
     window: &AppWindow,
     layout: &crate::layout::Layout,

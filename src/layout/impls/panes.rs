@@ -666,6 +666,17 @@ mod tests {
     }
 
     #[test]
+    fn closing_the_last_tab_leaves_an_empty_pane() {
+        // The state `ensure_new_tab_page` exists to repair: a live leaf with no
+        // tabs is what renders as a bare strip instead of a new-session page.
+        let mut l = Layout::new(vec!["only".into()], "only".into());
+        l.remove_tab("only");
+        let (panes, _) = l.flatten(0.0, 0.0, 800.0, 600.0);
+        assert_eq!(panes.len(), 1);
+        assert!(panes[0].tabs.is_empty());
+    }
+
+    #[test]
     fn nested_splits_partition_without_overlap() {
         let mut l = Layout::new(vec!["a".into(), "b".into(), "c".into()], "a".into());
         let r = l.split(1, Dir::Horizontal, "b", false).unwrap();

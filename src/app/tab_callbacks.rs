@@ -146,6 +146,12 @@ pub(super) fn wire_tab_callbacks(
                     return;
                 }
                 lay.remove_tab("welcome");
+                if let Some(w) = weak.upgrade() {
+                    // Removing the page is how the user asks for the pane's
+                    // remaining tab; if there is none, bring the page straight
+                    // back instead of leaving an empty strip.
+                    ensure_new_tab_page(&w, &mut lay);
+                }
                 drop(lay);
                 if let Some(w) = weak.upgrade() {
                     refresh_panes(
@@ -220,6 +226,10 @@ pub(super) fn wire_tab_callbacks(
 
             layout.borrow_mut().remove_tab(&id);
             if let Some(w) = weak.upgrade() {
+                // Closing a pane's last session hands the pane back to the
+                // new-tab page, so a window can never be left with a bare tab
+                // strip and no new-session entry point.
+                ensure_new_tab_page(&w, &mut layout.borrow_mut());
                 // Drop a closed editor tab's document, or orphan the editor
                 // tabs whose SFTP channel was this terminal's (#494).
                 forget_tab(&w, &id);
