@@ -593,12 +593,7 @@ export component Welcome inherits Rectangle {
         // Quick Connect card — always fills the remaining height so the panel
         // doesn't jump when the first session is added (the empty placeholder
         // stretches to fill just like the session list does) (#214).
-        // A brand-new profile has nothing saved and nothing recent: the card
-        // then holds only its heading, followed by 500+ px of empty panel. It
-        // is dropped in exactly that case, so the first run shows one honest
-        // empty state instead of an empty card beside a blank column.
-        if root.sessions.length > 0 || root.recent.length > 0 || root.compact
-            || root.search-query != "" : Rectangle {
+        Rectangle {
             vertical-stretch: 1;
             horizontal-stretch: 5;
             background: Theme.bg-panel;
@@ -772,11 +767,7 @@ export component Welcome inherits Rectangle {
                 }
 
                 if sessions.length == 0 : Rectangle {
-                    // Grows to fill the card, but with a floor: when the card is
-                    // shrunk to content (first run, no recents either) the box
-                    // still has room for its two centred lines.
                     vertical-stretch: 1;
-                    min-height: 120px;
                     background: Theme.bg-root;
                     border-radius: Theme.radius-sm;
                     border-width: 1px;
@@ -967,11 +958,7 @@ export component Welcome inherits Rectangle {
         Rectangle {
             visible: !root.compact;
             width: root.compact ? 0px : min(340px, parent.width * 0.4);
-            // Stretch only while there is a list to scroll. With no recent
-            // connections the card shrinks to its own content (heading +
-            // "No connections yet"), instead of stretching into a tall panel
-            // that is empty except for a single line of grey text.
-            vertical-stretch: root.recent.length > 0 ? 1 : 0;
+            vertical-stretch: 1;
             background: Theme.bg-panel;
             border-radius: Theme.radius-md;
             border-width: 1px;
@@ -1002,10 +989,7 @@ export component Welcome inherits Rectangle {
                 Rectangle { height: 1px; background: Theme.border-subtle; }
 
                 if root.recent.length == 0 : Rectangle {
-                    // A fixed, modest height (not a stretch): the card around it
-                    // is shrunk to content in this state, so the placeholder
-                    // must not ask for the rest of the page.
-                    height: 96px;
+                    vertical-stretch: 1;
                     Text {
                         text: @tr("No connections yet");
                         color: Theme.text-muted;

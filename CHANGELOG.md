@@ -3,14 +3,6 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
-## [Unreleased]
-
-- **关掉最后一个连接的标签页后回到新会话页。** 以前把一个面板里的标签页全部关掉，面板只剩一条空白标签栏加「最近连接」列表；如果当时显示的正是新标签页，连它也一起被关掉，整个窗口就空了，只能靠「+」找回来。现在关掉面板里最后一个标签页时，新标签页会自动回到该面板（单面板窗口里它就是唯一那个标签页），窗口里始终有一个新建会话的入口。欢迎页设为侧栏时不生效，那种布局下面板本来就该显示最近连接。另外首次启动、一条服务器和最近连接都没有时，右侧不再留一张只有标题的空白卡片，左侧也很长的空白区域一并去掉。
-- **Closing the last session hands the pane back to the new-session page.** Closing every tab in a pane used to leave it as a bare tab strip above the recent-connections list, and closing the new-tab page in that state emptied the window completely — the only way back was the "+" button. Now, when a pane loses its last tab, the new-tab page returns to that pane (in a single-pane window it is the only tab), so there is always a way to start a new session. The rule does not apply while the welcome page lives in the sidebar, where an empty pane is meant to show recent connections. On a first run with nothing saved and nothing recent, the right-hand card no longer sits there as an empty panel with just a heading, and the tall blank area beside it is gone too.
-
-- **认证管理里的编辑 / 删除按钮上下居中。** 列表行的横向布局没有设置对齐方式，按钮被贴到卡片下半部分；现在两个按钮在行内垂直居中，与左侧的名称、说明对齐。
-- **Centre the Edit / Delete buttons in the credentials list.** The row's horizontal layout set no alignment, so the buttons sat low in the card; they are now vertically centred against the name and summary on the left.
-
 ## [0.8.5] - 2026-12-02
 
 - **默认布局：监控在左，连接入口集中到欢迎标签页。** 新建配置（或仍跟随默认值）时资源监控面板停靠在左侧，原先贴在左侧的快速连接卡片不再出现，主区域显示欢迎标签页：左边是已保存的服务器，右边是最近连接，点一下即在新标签页里连接。壁纸默认「简约浅」。升级时按 defaults_rev 4 迁移一次，手动改过布局的设置原样保留。
