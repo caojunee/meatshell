@@ -2143,11 +2143,6 @@ export component InterfacePanel inherits Rectangle {
                     border-color: Theme.accent;
                     background: Theme.bg-elevated;
                     HorizontalLayout {
-                        // Centre the action buttons on the row and give them the
-                        // same inset as the text side: without `alignment` they
-                        // were laid out against the card's bottom edge, which
-                        // read as "stuck to the lower corner" with no margin.
-                        alignment: center;
                         padding-left: 10px; padding-right: 10px; spacing: 8px;
                         VerticalLayout {
                             horizontal-stretch: 1; alignment: center;
@@ -2163,21 +2158,32 @@ export component InterfacePanel inherits Rectangle {
                                 color: Theme.text-muted; font-size: 11px * Theme.panel-font; overflow: elide;
                             }
                         }
-                        if root.cred-confirm-remove != cred.id : GhostButton {
-                            text: root.lang-en ? "Edit" : "编辑";
-                            clicked => { root.cred-confirm-remove = ""; root.edit-credential(cred.id); }
-                        }
-                        if root.cred-confirm-remove != cred.id : GhostButton {
-                            text: root.lang-en ? "Remove" : "删除";
-                            clicked => { root.cred-confirm-remove = cred.id; }
-                        }
-                        if root.cred-confirm-remove == cred.id : GhostButton {
-                            text: root.lang-en ? "Keep" : "保留";
-                            clicked => { root.cred-confirm-remove = ""; }
-                        }
-                        if root.cred-confirm-remove == cred.id : PrimaryButton {
-                            text: root.lang-en ? "Delete" : "确认删除";
-                            clicked => { root.cred-confirm-remove = ""; root.remove-credential(cred.id); }
+                        // Actions sit on the vertical centre: the row is 54px and
+                        // the buttons are 30px, and only a VerticalLayout's
+                        // `alignment` centres on the cross axis of the row —
+                        // putting `alignment: center` on the outer horizontal
+                        // layout would centre the whole row sideways instead.
+                        VerticalLayout {
+                            alignment: center;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                if root.cred-confirm-remove != cred.id : GhostButton {
+                                    text: root.lang-en ? "Edit" : "编辑";
+                                    clicked => { root.cred-confirm-remove = ""; root.edit-credential(cred.id); }
+                                }
+                                if root.cred-confirm-remove != cred.id : GhostButton {
+                                    text: root.lang-en ? "Remove" : "删除";
+                                    clicked => { root.cred-confirm-remove = cred.id; }
+                                }
+                                if root.cred-confirm-remove == cred.id : GhostButton {
+                                    text: root.lang-en ? "Keep" : "保留";
+                                    clicked => { root.cred-confirm-remove = ""; }
+                                }
+                                if root.cred-confirm-remove == cred.id : PrimaryButton {
+                                    text: root.lang-en ? "Delete" : "确认删除";
+                                    clicked => { root.cred-confirm-remove = ""; root.remove-credential(cred.id); }
+                                }
+                            }
                         }
                     }
                 }

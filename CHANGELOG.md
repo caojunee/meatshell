@@ -3,6 +3,11 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
+## [0.8.7] - 2026-12-14
+
+- **认证管理：编辑 / 删除按钮这次是真的上下居中了。** 0.8.6 把 `alignment: center` 加在了那一行的 `HorizontalLayout` 上，但 Slint 里布局的 `alignment` 作用于**主轴** —— 横向布局的主轴就是横向，结果两个按钮被推到行中间，右侧反而空出一截。现在按钮用一个 `VerticalLayout { alignment: center }` 包起来做纵向居中，横向回到卡片右边缘、内边距 10px。实测：卡片 54px、按钮 30px，上下间距各 13px。
+- **Credentials list: the Edit / Remove buttons are now actually centred vertically.** 0.8.6 put `alignment: center` on the row's horizontal layout, but a Slint layout's `alignment` acts on the main axis — horizontal for a `HorizontalLayout` — so the buttons drifted into the middle of the row and left a gap on the right. They now sit inside a `VerticalLayout { alignment: center }` for the vertical centring and are back on the card's right edge with a 10px inset. Measured: 54px card, 30px buttons, 13px above and below.
+
 ## [0.8.6] - 2026-12-14
 
 - **关掉最后一个连接后回到新会话页。** 以前把一个会话的标签关掉、面板里一个标签都不剩时，主区域渲染成一张居中的「快速连接」卡片，四周全空，卡片上也没有新建会话的按钮，只能靠标签栏那个「+」找回来。现在这种空面板直接显示新会话页（左边已保存的服务器、右边最近连接，右上角有「+ 新建会话」），关掉会话就等于回到新建会话的入口，不再有那片空白。「欢迎页设为侧栏」时保持原样：会话列表已经在左侧面板里，主区域继续显示快速连接卡片。

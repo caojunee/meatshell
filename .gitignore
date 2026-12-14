@@ -12,3 +12,6 @@ Cargo.lock
 /docs/superpowers
 /.ai
 .workbuddy
+
+# Local build packages (release zips staged by hand, never committed)
+/output/
