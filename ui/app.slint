@@ -2206,9 +2206,12 @@ export component AppWindow inherits Window {
                     vertical-stretch: 1;
                     background: Theme.bg-root;
 
-                    // No open tab: show the recent connections (FinalShell-style
-                    // quick connect) instead of a blank pane.
-                    if pane.tabs.length == 0 : RecentConnections {
+                    // An empty pane falls through to the new-tab page below, so
+                    // closing a session's last tab lands on the page that owns
+                    // the "New session" button and the saved-server list. The
+                    // quick-connect card is the empty state only in sidebar mode,
+                    // where the session list already lives in the docked panel.
+                    if pane.tabs.length == 0 && root.welcome-as-sidebar : RecentConnections {
                         width: parent.width;
                         height: parent.height;
                         sessions: root.recent-sessions;
@@ -2224,9 +2227,16 @@ export component AppWindow inherits Window {
                         connect(id) => { root.connect-session(id); }
                     }
 
-                    // Welcome tab — fill the content area explicitly (some renderers
-                    // don't auto-fill, which spread the header/card apart) (#dock).
-                    if pane.active-id == "welcome" && !root.welcome-as-sidebar : Welcome {
+                    // New-tab page — active when the pane holds that tab, and also
+                    // when it holds none at all (closing the last session leaves
+                    // `active-id` empty, and the page is what that pane should
+                    // show: without it the window was a floating quick-connect
+                    // card surrounded by empty background and had no way to
+                    // start a session). Fill the content area explicitly (some
+                    // renderers don't auto-fill, which spread the header/card
+                    // apart) (#dock).
+                    if (pane.active-id == "welcome" || pane.tabs.length == 0)
+                        && !root.welcome-as-sidebar : Welcome {
                         width: parent.width;
                         height: parent.height;
                         sessions: root.sessions;

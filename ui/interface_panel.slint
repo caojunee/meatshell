@@ -2143,7 +2143,12 @@ export component InterfacePanel inherits Rectangle {
                     border-color: Theme.accent;
                     background: Theme.bg-elevated;
                     HorizontalLayout {
-                        padding-left: 10px; padding-right: 8px; spacing: 8px;
+                        // Centre the action buttons on the row and give them the
+                        // same inset as the text side: without `alignment` they
+                        // were laid out against the card's bottom edge, which
+                        // read as "stuck to the lower corner" with no margin.
+                        alignment: center;
+                        padding-left: 10px; padding-right: 10px; spacing: 8px;
                         VerticalLayout {
                             horizontal-stretch: 1; alignment: center;
                             Text { text: cred.name; color: Theme.text-primary; font-size: 13px * Theme.panel-font; overflow: elide; }
