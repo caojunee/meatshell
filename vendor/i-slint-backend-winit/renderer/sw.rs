@@ -29,6 +29,19 @@ pub struct WinitSoftwareRenderer {
     /// instead of trusting the buffer age. Cleared once a frame has been
     /// rendered with full damage.
     force_full_repaint: Cell<bool>,
+    /// MeatShell patch: when the native window was last invalidated by
+    /// `occluded()`. Frames keep repainting in full for a short moment after
+    /// that, so that a frame landing in the middle of the restore animation does
+    /// not leave the rest of the surface unpainted.
+    occluded_at: Cell<Option<std::time::Instant>>,
+    /// MeatShell patch (Windows): on-screen area of the window at the time the
+    /// last frame was painted in full. Pixels outside the monitors are never
+    /// written by GDI, so a frame is forced when more of the window becomes
+    /// visible than was covered by that full frame.
+    last_full_visible: Cell<u64>,
+    /// MeatShell patch (Windows): when the previous frame was rendered, to spot
+    /// a frame that was requested after an idle period.
+    last_frame: Cell<std::time::Instant>,
 }
 
 #[repr(transparent)]
@@ -76,6 +89,32 @@ impl TargetPixel for SoftBufferPixel {
     }
 }
 
+/// MeatShell patch: how many pixels of the window are currently covered by a monitor.
+/// `u64::MAX` when the geometry cannot be queried, so that it never looks like the
+/// window had shrunk.
+#[cfg(target_os = "windows")]
+fn on_screen_area(window: &winit::window::Window) -> u64 {
+    let Ok(position) = window.outer_position() else {
+        return u64::MAX;
+    };
+    let monitors = window.available_monitors();
+    let size = window.outer_size();
+    let (left, top) = (position.x as i64, position.y as i64);
+    let (right, bottom) = (left + size.width as i64, top + size.height as i64);
+    monitors
+        .map(|monitor| {
+            let origin = monitor.position();
+            let extent = monitor.size();
+            let (m_left, m_top) = (origin.x as i64, origin.y as i64);
+            let (m_right, m_bottom) =
+                (m_left + extent.width as i64, m_top + extent.height as i64);
+            let width = (right.min(m_right) - left.max(m_left)).max(0);
+            let height = (bottom.min(m_bottom) - top.max(m_top)).max(0);
+            (width * height) as u64
+        })
+        .sum()
+}
+
 impl WinitSoftwareRenderer {
     pub fn new_suspended(
         _shared_backend_data: &Rc<crate::SharedBackendData>,
@@ -85,6 +124,9 @@ impl WinitSoftwareRenderer {
             _context: RefCell::new(None),
             surface: RefCell::new(None),
             force_full_repaint: Cell::new(true),
+            occluded_at: Cell::new(None),
+            last_full_visible: Cell::new(0),
+            last_frame: Cell::new(std::time::Instant::now()),
         }))
     }
 }
@@ -124,9 +166,44 @@ impl super::WinitCompatibleRenderer for WinitSoftwareRenderer {
             .map_err(|e| format!("Error retrieving softbuffer rendering buffer: {e}"))?;
 
         let age = target_buffer.age();
+
+        // MeatShell patch (Windows): GDI output is clipped to the part of the window that is
+        // on screen, and DWM keeps no pixels for the clipped part. After a minimise/restore
+        // the surface starts out empty, so a window restored with a part of it off screen
+        // only gets that visible part painted; dragging it back on screen then shows the
+        // formerly hidden part as transparent, because nothing invalidates it and partial
+        // rendering never touches it again. Repaint in full whenever the on-screen area of
+        // the window has grown since the last full frame.
+        //
+        // A frame that follows a long pause gets the same treatment: nothing animating asked
+        // for it, so the system did (the window was exposed, unlocked, the display came back),
+        // and the surface may have been dropped without any event reaching us. One full frame
+        // after an idle period is cheap next to chasing every such case.
+        #[cfg(target_os = "windows")]
+        let (visible_now, after_idle) = {
+            let now = std::time::Instant::now();
+            let idle = now.saturating_duration_since(self.last_frame.get());
+            self.last_frame.set(now);
+            (on_screen_area(&winit_window), idle > std::time::Duration::from_secs(2))
+        };
+        #[cfg(not(target_os = "windows"))]
+        let (visible_now, after_idle) = (u64::MAX, false);
+
         // MeatShell patch: honour an occlusion invalidation over the buffer age.
-        let force_full = self.force_full_repaint.replace(false);
-        self.renderer.set_repaint_buffer_type(if force_full {
+        let since_occluded = self
+            .occluded_at
+            .get()
+            .map(|at| std::time::Instant::now().saturating_duration_since(at));
+        let force_full = self.force_full_repaint.replace(false)
+            || since_occluded.is_some_and(|d| d < std::time::Duration::from_millis(500));
+        let full_frame = force_full
+            || after_idle
+            || visible_now > self.last_full_visible.get()
+            || !matches!(age, 1 | 2);
+        if full_frame {
+            self.last_full_visible.set(visible_now);
+        }
+        self.renderer.set_repaint_buffer_type(if full_frame {
             RepaintBufferType::NewBuffer
         } else {
             match age {
@@ -203,6 +280,7 @@ impl super::WinitCompatibleRenderer for WinitSoftwareRenderer {
         // an empty surface, so the part that was hidden stayed unpainted (transparent)
         // until something else happened to redraw it.
         self.force_full_repaint.set(true);
+        self.occluded_at.set(Some(std::time::Instant::now()));
         self.renderer.set_repaint_buffer_type(RepaintBufferType::NewBuffer);
     }
 

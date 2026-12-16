@@ -1298,7 +1298,13 @@ impl WinitWindowAdapter {
         match event {
             WinitWindowEvent::RedrawRequested => self.draw()?,
             WinitWindowEvent::Resized(size) => {
-                let resized = self.resize_event(size);
+                // MeatShell patch (Windows): a minimised window reports a small non-zero
+                // client size (160x28) instead of 0x0. Forwarding it makes Slint lay out
+                // for that size and lets the pending full repaint after the restore be
+                // consumed by a frame of the wrong size. Keep the real size instead; the
+                // restore sends another resize event if the size really changed.
+                let minimized = winit_window.is_minimized() == Some(true);
+                let resized = if minimized { Ok(()) } else { self.resize_event(size) };
 
                 // Entering fullscreen, maximizing or minimizing the window will
                 // trigger a resize event. We need to update the internal window
@@ -1318,6 +1324,11 @@ impl WinitWindowAdapter {
 
                 resized?;
             }
+            // MeatShell patch: the part of the window that was off screen has no pixels
+            // on Windows (see `renderer::sw`). Make sure a frame runs once it is moved
+            // back on screen, otherwise the exposed area stays transparent until some
+            // unrelated redraw happens.
+            WinitWindowEvent::Moved(_) => self.request_redraw(),
             WinitWindowEvent::CloseRequested => {
                 self.window()
                     .dispatch_event_with_result(corelib::platform::WindowEvent::CloseRequested)?;

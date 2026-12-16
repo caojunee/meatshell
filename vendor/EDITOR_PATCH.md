@@ -51,21 +51,26 @@ Also the published 1.18.1 crate, with two fixes marked `MeatShell patch`:
   Touch Bar crash when a window closes (#488).
 - `lib.rs`: don't materialize windows the app never showed; on Wayland they
   would be mapped immediately and appear in the taskbar.
-- `renderer/sw.rs`: an occlusion invalidation (`occluded()`) now forces the
-  next frame to repaint the whole window. `render()` used to overwrite that
-  with the softbuffer buffer age, which still reported a reusable buffer, so
-  only the dirty rects were presented; on Windows the restored surface comes
-  back empty and the previously hidden part of the window shows through as
-  transparent. `render()` also returns early without consuming that flag while
-  `winit::window::Window::is_minimized()` reports true, so frames requested
-  while minimised neither resize the surface to the tiny minimised size nor
-  swallow the pending full repaint.
-- `winitwindowadapter.rs`: invalidate the renderer through `occluded(true)`
-  whenever the window's minimised state changes (`window_state_event`). On
-  Windows a minimised window is reported as a small non-zero client size
-  (observed: 160x28), not 0x0, so the upstream zero-size occlusion heuristic
-  never fires; without this the restored frame reused the pre-minimise
-  surface and only repainted the regions whose layout had changed.
+- `renderer/sw.rs` + `winitwindowadapter.rs`: repaint the whole window
+  whenever the native surface may have lost pixels. On Windows softbuffer
+  presents with `BitBlt` per dirty rect and nothing re-presents on its behalf,
+  so any pixel GDI never wrote (or DWM dropped) stays transparent. A frame is
+  a full one when:
+  - `occluded()` was called, and for 500 ms after it (a frame can land in
+    the middle of the restore animation, before DWM has the final surface);
+    the adapter raises this on every minimise/restore transition, because
+    Windows reports a minimised window as a small non-zero client size
+    (160x28), not 0x0, so the upstream zero-size heuristic never fires;
+  - more of the window is on a monitor than at the last full frame (Windows
+    clips GDI output to the on-screen part; a window restored partly off
+    screen and then dragged back on shows its hidden part as transparent
+    otherwise). `Moved` requests a frame so this runs right after the drag;
+  - the frame follows a 2 s pause: nothing animating asked for it, so the
+    system did (exposed, unlocked, display woke up) and the surface may have
+    been dropped without an event.
+  While minimised `render()` returns early: Slint keeps the real size
+  instead of being resized to 160x28, and the pending full repaint is not
+  consumed by a frame of the wrong size.
 
 Dropped as upstream in 1.18: the macOS DisplayLink fallback (1.18 probes the
 `displayLinkWithTarget:selector:` selector itself) and the focus-change

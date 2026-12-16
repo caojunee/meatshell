@@ -3,6 +3,15 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
+## [0.8.11] - 2026-12-16
+
+- **修复窗口从屏幕外拖回后部分区域仍然透明（Windows）。** 窗口有一部分在屏幕外时（例如被拖到屏幕最下方再最小化、恢复），Windows 只会把屏幕内的那部分画出来，屏幕外的部分没有任何像素；把窗口拖回屏幕内后，界面只重绘变化的小块，那一条区域就一直透明。现在只要窗口在屏幕内的可见面积比上一次整窗重绘时变大（拖回屏幕内、换到更大的显示器等），就立即整窗重绘；恢复窗口后的 0.5 秒内也都按整窗重绘，避免某一帧落在恢复动画中途而丢失内容。
+- **Fix the region that stays transparent after dragging a window back on screen (Windows).** While part of the window is off screen (dragged to the bottom edge and minimised, then restored) Windows only paints the on-screen part and keeps no pixels for the rest. Dragging the window back used to repaint just the small regions that changed, leaving that strip transparent. A full repaint now runs as soon as more of the window is on screen than at the last full frame (dragged back, moved to a larger monitor), and every frame in the 0.5 s after a restore is a full one so that a frame landing mid-animation cannot leave the surface half painted.
+- **最小化时不再把界面缩成 160×28。** Windows 上报的最小化窗口客户区是很小的非零尺寸（实测 160×28），之前会把它当成真实的窗口尺寸传给界面。现在最小化期间保留真实尺寸，恢复后的第一帧按正确尺寸整窗重绘。
+- **A minimised window no longer lays out at 160x28.** Windows reports a minimised window with a tiny non-zero client size (observed: 160x28), which used to be applied as the real window size. The real size is now kept while minimised, so the first frame after the restore repaints the whole window at the right size.
+- **静止 2 秒后的第一帧整窗重绘。** 没有动画时界面不会主动重绘，这一帧只可能是系统要求的（窗口被重新露出、解锁、显示器唤醒等），此时窗口内容可能已被系统丢弃且没有任何事件通知，整窗重绘一次的成本可以忽略。
+- **The first frame after 2 s of inactivity repaints in full.** With nothing animating the UI does not redraw by itself, so such a frame can only have been requested by the system (window uncovered, unlocked, display woken up), cases where the surface may have been dropped without any event. One full frame costs nothing.
+
 ## [0.8.10] - 2026-12-16
 
 - **修复最小化恢复后窗口透明（Windows，真正的原因）。** 之前假设 Windows 最小化会发 0×0 的尺寸并把窗口标记为遮挡，实测 Windows 最小化时上报的是 **160×28** 这种很小的非零客户区尺寸，后端“零尺寸才失效渲染器”的判断从未触发。恢复时窗口表面已被 DWM 清空，但渲染器仍拿旧的整窗缓存做局部重绘，只有布局变化的部分被画出来，其余保持透明。现在最小化 / 恢复状态一变化就让渲染器失效、下一帧整窗重画；最小化期间也跳过渲染，不再把表面缩到 160×28 或提前消耗整窗重画标记。
