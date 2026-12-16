@@ -3,6 +3,17 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
+## [0.8.8] - 2026-12-16
+
+- **运行状态显示实时连接延迟。** 连接建立后，`root@host` 右边会显示以毫秒为单位的往返延迟，每 2 秒用一次 SSH keepalive 探测（不启动远端进程，只算网络 + 服务端 SSH 往返）。低于 100 ms 显示绿色，达到或超过显示红色；未连接、本地标签和连接中不显示。
+- **Live connection latency in the status header.** Once connected, the round-trip time in milliseconds appears to the right of `root@host`, probed every 2 seconds with an SSH keepalive (no remote process is started; it measures the network and server SSH round trip only). Green below 100 ms, red at or above; hidden while disconnected, on local tabs and while connecting.
+- **磁盘用量列表不再悬浮弹出提示。** 鼠标停在某一行上不再弹出路径悬浮条——路径和可用/总量本来就在行上。
+- **Disk-usage list no longer pops a hover tooltip.** Hovering a row used to flash a path tooltip over the list; the path and the free/total figures are already on the row.
+- **禁止拖拽面板改变停靠布局。** 资源面板、欢迎页侧栏、快捷命令侧栏和快捷命令弹窗的拖拽换停靠边手势全部移除，拖动时的四边吸附预览也不会再出现。面板固定在原来的一边，折叠、调整大小以及设置里的停靠选择照常可用。
+- **Drag-to-dock removed.** The drag handles on the resource panel, the welcome sidebar, the quick-command sidebar and the quick-command popup are gone, so the four-edge snap preview no longer appears. Panels stay on the edge they are docked to; collapsing, resizing and the docking choices in Settings still work.
+- **修复窗口最小化恢复后部分区域透明。** Windows 下把窗口拖到屏幕下方再最小化，之后还原并拖回屏幕内，之前在屏幕外的那部分会透出后面的程序：软件渲染器只提交“脏区域”，而最小化后窗口表面已经变空，恢复时未被判定为脏的区域就一直是空的。现在最小化 / 遮挡之后的第一帧会整窗重画。
+- **Fix transparent regions after restoring a minimised window (Windows).** With the window dragged partly below the screen, minimising and then restoring it left the previously off-screen part showing whatever was behind the window: the software renderer presents only dirty regions, the restored surface comes back empty, and anything not deemed dirty stayed empty. The first frame after a hide/occlude now repaints the whole window.
+
 ## [0.8.7] - 2026-12-14
 
 - **认证管理：编辑 / 删除按钮这次是真的上下居中了。** 0.8.6 把 `alignment: center` 加在了那一行的 `HorizontalLayout` 上，但 Slint 里布局的 `alignment` 作用于**主轴** —— 横向布局的主轴就是横向，结果两个按钮被推到行中间，右侧反而空出一截。现在按钮用一个 `VerticalLayout { alignment: center }` 包起来做纵向居中，横向回到卡片右边缘、内边距 10px。实测：卡片 54px、按钮 30px，上下间距各 13px。

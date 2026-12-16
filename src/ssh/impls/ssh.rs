@@ -2639,6 +2639,14 @@ async fn run_session(
     const GPU_RETRY_DELAY: std::time::Duration = std::time::Duration::from_secs(60);
     let mut gpu_retry_deadline: Option<tokio::time::Instant> = None;
 
+    // --- Link latency ---------------------------------------------------
+    // Real round trip of the SSH connection: a `keepalive@openssh.com` global
+    // request answered by `SSH_MSG_REQUEST_FAILURE`. Unlike an exec probe it
+    // starts no process on the server, so the number is network + SSH server
+    // only. Probed every 2s and reported to the sidebar next to the host name.
+    const LATENCY_INTERVAL: std::time::Duration = std::time::Duration::from_secs(2);
+    let mut latency_deadline = tokio::time::Instant::now() + LATENCY_INTERVAL;
+
     // --- Port forwarding / tunnels (#56) --------------------------------
     // The handle is shared between the shell and listener tasks. A short async
     // lock also permits runtime -R requests, whose russh API requires &mut self.
@@ -2687,6 +2695,23 @@ async fn run_session(
     // --- Main pump ------------------------------------------------------
     loop {
         tokio::select! {
+            _ = tokio::time::sleep_until(latency_deadline) => {
+                latency_deadline = tokio::time::Instant::now() + LATENCY_INTERVAL;
+                let h = handle.clone();
+                let ev = events.clone();
+                tokio::spawn(async move {
+                    let started = std::time::Instant::now();
+                    // The reply (or the timeout) arrives on this task; never
+                    // hold the shared handle past a short bound.
+                    let ping = async { h.lock().await.send_ping().await };
+                    if let Ok(Ok(())) =
+                        tokio::time::timeout(std::time::Duration::from_secs(4), ping).await
+                    {
+                        let ms = started.elapsed().as_millis().min(u32::MAX as u128) as u32;
+                        let _ = ev.send(SessionEvent::Latency(ms));
+                    }
+                });
+            }
             _ = async {
                 match inject_deadline {
                     Some(deadline) => tokio::time::sleep_until(deadline).await,

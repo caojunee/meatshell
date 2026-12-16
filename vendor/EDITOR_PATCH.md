@@ -51,6 +51,12 @@ Also the published 1.18.1 crate, with two fixes marked `MeatShell patch`:
   Touch Bar crash when a window closes (#488).
 - `lib.rs`: don't materialize windows the app never showed; on Wayland they
   would be mapped immediately and appear in the taskbar.
+- `renderer/sw.rs`: an occlusion invalidation (`occluded()`, also raised on the
+  zero-size resize Windows sends when minimising) now forces the next frame to
+  repaint the whole window. `render()` used to overwrite that with the
+  softbuffer buffer age, which still reported a reusable buffer, so only the
+  dirty rects were presented; on Windows the restored surface came back empty
+  and the previously hidden part of the window showed through as transparent.
 
 Dropped as upstream in 1.18: the macOS DisplayLink fallback (1.18 probes the
 `displayLinkWithTarget:selector:` selector itself) and the focus-change

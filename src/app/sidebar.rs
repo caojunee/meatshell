@@ -327,6 +327,7 @@ pub(super) fn refresh_sidebar(
             }
             .into());
             win.set_conn_host(conn_ip(&st.host).into());
+            win.set_conn_latency(-1);
             show_local_res(win);
             set_top_local(win);
             show_local_system_models(win);
@@ -336,6 +337,7 @@ pub(super) fn refresh_sidebar(
             win.set_conn_state(1);
             win.set_connection_state(st.host.clone().into());
             win.set_conn_host(conn_ip(&st.host).into());
+            win.set_conn_latency(st.latency_ms.map(|ms| ms as i32).unwrap_or(-1));
             win.set_resource_title(t("服务器资源", "Server resources").into());
             win.set_cpu_percent(st.cpu);
             win.set_mem_percent(pct(st.mem_used_kib, st.mem_total_kib));
@@ -385,6 +387,7 @@ pub(super) fn refresh_sidebar(
             win.set_conn_state(2);
             win.set_connection_state(format!("{} {}", st.host, t("已断开", "disconnected")).into());
             win.set_conn_host(conn_ip(&st.host).into());
+            win.set_conn_latency(-1);
             win.set_resource_title(t("服务器资源", "Server resources").into());
             clear_stats(win);
             set_top_local(win);
@@ -406,6 +409,7 @@ pub(super) fn refresh_sidebar(
             win.set_conn_state(0);
             win.set_connection_state(format!("{} {}", t("连接中", "Connecting"), st.host).into());
             win.set_conn_host(conn_ip(&st.host).into());
+            win.set_conn_latency(-1);
             win.set_resource_title(t("服务器资源", "Server resources").into());
             clear_stats(win);
             set_top_local(win);
@@ -427,6 +431,7 @@ pub(super) fn refresh_sidebar(
             win.set_conn_state(0);
             win.set_connection_state(t("未连接", "Not connected").into());
             win.set_conn_host("".into());
+            win.set_conn_latency(-1);
             show_local_res(win);
             set_top_local(win);
             show_local_system_models(win);

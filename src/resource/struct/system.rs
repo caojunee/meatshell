@@ -55,6 +55,9 @@ pub(crate) struct TabStatus {
     /// Per-GPU samples from the dedicated GPU channel; empty when unavailable.
     pub(crate) gpus: Vec<GpuSample>,
     pub(crate) sys: SystemDetails,
+    /// SSH round-trip latency in milliseconds, from periodic keepalive pings.
+    /// `None` until the first reply arrives (or after disconnect).
+    pub(crate) latency_ms: Option<u32>,
 }
 
 pub(crate) type TabStatuses = Arc<Mutex<HashMap<String, TabStatus>>>;

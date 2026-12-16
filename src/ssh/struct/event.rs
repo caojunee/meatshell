@@ -95,6 +95,9 @@ pub enum SessionEvent {
     /// the sidebar hides the GPU row in that case.
     GpuStats { gpus: Vec<GpuSample> },
 
+    /// SSH round-trip latency in milliseconds, from periodic keepalive pings.
+    Latency(u32),
+
     /// A command the user ran in the terminal, captured via the shell hook
     /// (OSC 697) so it can join the command-box history (#113).
     CommandRan(String),

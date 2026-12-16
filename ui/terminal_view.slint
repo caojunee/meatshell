@@ -122,21 +122,6 @@ export component QuickDockPanel inherits Rectangle {
         Rectangle {
             height: 34px;
             background: Theme.bg-panel-alt;
-            drag-area := TouchArea {
-                mouse-cursor: grab;
-                moved => {
-                    if (self.pressed) {
-                        root.dock-drag-move(self.absolute-position.x + self.mouse-x,
-                                            self.absolute-position.y + self.mouse-y);
-                    }
-                }
-                pointer-event(ev) => {
-                    if (ev.kind == PointerEventKind.up) { root.dock-drag-end(); }
-                    // Grab taken away (popup, deactivation): end the gesture
-                    // anyway so no dock preview is stranded.
-                    else if (ev.kind == PointerEventKind.cancel) { root.dock-drag-end(); }
-                }
-            }
             HorizontalLayout {
                 padding-left: 8px; padding-right: 4px; spacing: 6px;
                 Text {
@@ -2177,39 +2162,6 @@ export component TerminalView inherits Rectangle {
                                     }
                                     Text { text: @tr("Manage…"); color: Theme.accent; font-size: Theme.fs-sm;
                                            horizontal-alignment: center; vertical-alignment: center; }
-                                }
-                                if root.quick-sidebar-enabled : Rectangle {
-                                    width: 34px;
-                                    border-radius: Theme.radius-sm;
-                                    background: quick-grip.has-hover ? Theme.bg-hover : transparent;
-                                    quick-grip := TouchArea {
-                                        mouse-cursor: grab;
-                                        moved => {
-                                            if (self.pressed) {
-                                                root.quick-dock-drag-move(
-                                                    self.absolute-position.x + self.mouse-x,
-                                                    self.absolute-position.y + self.mouse-y);
-                                            }
-                                        }
-                                        pointer-event(ev) => {
-                                            if (ev.kind == PointerEventKind.up) {
-                                                root.quick-open = false;
-                                                root.quick-dock-drag-end();
-                                            }
-                                            // Grab taken away (popup, deactivation): end the
-                                            // gesture anyway so no dock preview is stranded
-                                            // (mirrors up, which also closes the popup).
-                                            else if (ev.kind == PointerEventKind.cancel) {
-                                                root.quick-open = false;
-                                                root.quick-dock-drag-end();
-                                            }
-                                        }
-                                    }
-                                    Text {
-                                        text: "\u{E25D}"; font-family: "Material Icons";
-                                        color: Theme.text-secondary; font-size: Theme.fs-md;
-                                        horizontal-alignment: center; vertical-alignment: center;
-                                    }
                                 }
                             }
                         }

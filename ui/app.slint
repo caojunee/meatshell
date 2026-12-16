@@ -479,6 +479,7 @@ export component AppWindow inherits Window {
     in property <string> connection-state: @tr("Not connected");
     in property <string> conn-host;             // clean IP/host for click-to-copy (#192)
     in property <int> conn-state;                       // 0 gray / 1 green / 2 yellow
+    in property <int> conn-latency: -1;                 // live SSH round trip (ms), -1 = unknown
     in property <string> resource-title: @tr("Local resources");    // @tr("Local resources") | @tr("Server resources")
     in property <float> cpu-percent;
     in property <float> mem-percent;
@@ -548,6 +549,10 @@ export component AppWindow inherits Window {
     // overlay shows and `dock-target` tracks the edge under the cursor.
     // `out` (Rust-read) backs the drag-aware deferral in refresh_dock: the
     // push must wait while a panel drag holds the pointer.
+    // Drag-to-dock is turned off: the panel drag gestures were removed and the
+    // dock-drag callbacks below are empty, so `panel-dragging` never becomes
+    // true and the preview overlay never shows. Panels stay on their edge and
+    // can still be collapsed, resized and re-docked from Settings.
     out property <bool> panel-dragging;
     property <float> drag-nx;   // cursor x within the dock area, 0..1
     property <float> drag-ny;   // cursor y within the dock area, 0..1
@@ -1837,25 +1842,8 @@ export component AppWindow inherits Window {
                         root.welcome-collapsed = true;
                         root.set-welcome-collapsed(true);
                     }
-                    dock-drag-move(ax, ay) => {
-                        root.panel-dragging = true;
-                        root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                        root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                    }
-                    dock-drag-end() => {
-                        if (root.dock-target != "") {
-                            root.welcome-sidebar-dock = root.dock-target;
-                            if (root.sidebar-dock == root.dock-target) {
-                                root.sidebar-collapsed = true;
-                                root.set-sidebar-collapsed(true);
-                            }
-                            if (root.quick-panel-open && root.quick-panel-dock == root.dock-target) {
-                                root.quick-panel-collapsed = true;
-                            }
-                            root.persist-welcome-sidebar-dock(root.welcome-sidebar-dock);
-                        }
-                        root.panel-dragging = false;
-                    }
+                    dock-drag-move(ax, ay) => { }
+                    dock-drag-end() => { }
                     new-session => { root.new-session-clicked(); }
                     import-ssh-config => { root.import-ssh-config(); }
                     connect-session(id) => { root.connect-session(id); }
@@ -1979,6 +1967,7 @@ export component AppWindow inherits Window {
                 connection-state: root.connection-state;
                 conn-host: root.conn-host;
                 conn-state: root.conn-state;
+                latency-ms: root.conn-latency;
                 resource-title: root.resource-title;
                 cpu-percent: root.cpu-percent;
                 mem-percent: root.mem-percent;
@@ -2006,27 +1995,10 @@ export component AppWindow inherits Window {
                 show-system-info() => { root.open-system-info(); }
                 show-processes() => { root.open-processes(); }
                 copy-host(h) => { root.copy-text(h); }   // reuse the clipboard helper (#192)
-                // Drag the sidebar header to dock it to another edge. Coordinates
-                // arrive in window space; convert to dock-area-relative fractions.
-                dock-drag-move(ax, ay) => {
-                    root.panel-dragging = true;
-                    root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                    root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                }
-                dock-drag-end() => {
-                    if (root.dock-target != "") {
-                        root.sidebar-dock = root.dock-target;
-                        if (root.welcome-as-sidebar && root.welcome-sidebar-dock == root.dock-target) {
-                            root.welcome-collapsed = true;
-                            root.set-welcome-collapsed(true);
-                        }
-                        if (root.quick-panel-open && root.quick-panel-dock == root.dock-target) {
-                            root.quick-panel-collapsed = true;
-                        }
-                        root.persist-sidebar-dock(root.sidebar-dock);
-                    }
-                    root.panel-dragging = false;
-                }
+                // Drag-to-dock is disabled: the sidebar has no drag gesture any
+                // more, these stay as empty handlers for the component API.
+                dock-drag-move(ax, ay) => { }
+                dock-drag-end() => { }
                 toggle-collapse() => {
                     root.sidebar-collapsed = !root.sidebar-collapsed;
                     root.set-sidebar-collapsed(root.sidebar-collapsed);
@@ -2377,20 +2349,8 @@ export component AppWindow inherits Window {
                             root.qcm-edit-index = -1;
                             root.quick-cmd-manage-open = true;
                         }
-                        quick-dock-drag-move(ax, ay) => {
-                            root.panel-dragging = true;
-                            root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                            root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                        }
-                        quick-dock-drag-end() => {
-                            if (root.dock-target != "") {
-                                root.quick-panel-dock = root.dock-target;
-                                root.quick-panel-open = true;
-                                root.quick-panel-collapsed = false;
-                                root.dock-layout-changed();
-                            }
-                            root.panel-dragging = false;
-                        }
+                        quick-dock-drag-move(ax, ay) => { }
+                        quick-dock-drag-end() => { }
                         toggle-quick-group(g) => { root.toggle-quick-group(g); }
                         edit-quick-command(i) => { root.edit-quick-command(i); }
                         duplicate-quick-command(i) => { root.duplicate-quick-command(i); }
@@ -2618,26 +2578,8 @@ export component AppWindow inherits Window {
                     root.quick-cmd-manage-open = true;
                 }
                 close => { root.quick-panel-collapsed = true; }
-                dock-drag-move(ax, ay) => {
-                    root.panel-dragging = true;
-                    root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                    root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                }
-                dock-drag-end => {
-                    if (root.dock-target != "") {
-                        root.quick-panel-dock = root.dock-target;
-                        if (root.sidebar-dock == root.dock-target) {
-                            root.sidebar-collapsed = true;
-                            root.set-sidebar-collapsed(true);
-                        }
-                        if (root.welcome-as-sidebar
-                                && root.welcome-sidebar-dock == root.dock-target) {
-                            root.welcome-collapsed = true;
-                            root.set-welcome-collapsed(true);
-                        }
-                    }
-                    root.panel-dragging = false;
-                }
+                dock-drag-move(ax, ay) => { }
+                dock-drag-end => { }
             }
 
             Rectangle {
@@ -2706,6 +2648,7 @@ export component AppWindow inherits Window {
                     connection-state: root.connection-state;
                     conn-host: root.conn-host;
                     conn-state: root.conn-state;
+                    latency-ms: root.conn-latency;
                     resource-title: root.resource-title;
                     cpu-percent: root.cpu-percent;
                     mem-percent: root.mem-percent;
@@ -2733,19 +2676,8 @@ export component AppWindow inherits Window {
                     show-system-info() => { root.open-system-info(); }
                     show-processes() => { root.open-processes(); }
                     copy-host(h) => { root.copy-text(h); }
-                    dock-drag-move(ax, ay) => {
-                        root.panel-dragging = true;
-                        root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                        root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                    }
-                    dock-drag-end() => {
-                        if (root.dock-target != "") {
-                            root.sidebar-dock = root.dock-target;
-                            root.persist-sidebar-dock(root.sidebar-dock);
-                            root.dock-layout-changed();
-                        }
-                        root.panel-dragging = false;
-                    }
+                    dock-drag-move(ax, ay) => { }
+                    dock-drag-end() => { }
                     toggle-collapse() => {
                         root.sidebar-collapsed = !root.sidebar-collapsed;
                         root.set-sidebar-collapsed(root.sidebar-collapsed);
@@ -2767,19 +2699,8 @@ export component AppWindow inherits Window {
                         root.set-welcome-collapsed(true);
                         root.dock-layout-changed();
                     }
-                    dock-drag-move(ax, ay) => {
-                        root.panel-dragging = true;
-                        root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                        root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                    }
-                    dock-drag-end() => {
-                        if (root.dock-target != "") {
-                            root.welcome-sidebar-dock = root.dock-target;
-                            root.persist-welcome-sidebar-dock(root.welcome-sidebar-dock);
-                            root.dock-layout-changed();
-                        }
-                        root.panel-dragging = false;
-                    }
+                    dock-drag-move(ax, ay) => { }
+                    dock-drag-end() => { }
                     new-session => { root.new-session-clicked(); }
                     import-ssh-config => { root.import-ssh-config(); }
                     connect-session(id) => { root.connect-session(id); }
@@ -2824,18 +2745,8 @@ export component AppWindow inherits Window {
                         root.quick-cmd-manage-open = true;
                     }
                     close => { root.quick-panel-collapsed = true; root.dock-layout-changed(); }
-                    dock-drag-move(ax, ay) => {
-                        root.panel-dragging = true;
-                        root.drag-nx = (ax - dock-area.absolute-position.x) / dock-area.width;
-                        root.drag-ny = (ay - dock-area.absolute-position.y) / dock-area.height;
-                    }
-                    dock-drag-end => {
-                        if (root.dock-target != "") {
-                            root.quick-panel-dock = root.dock-target;
-                            root.dock-layout-changed();
-                        }
-                        root.panel-dragging = false;
-                    }
+                    dock-drag-move(ax, ay) => { }
+                    dock-drag-end => { }
                 }
                 // Drag the panel's in-edge (central-facing) edge to resize its
                 // extent along the dock normal (width on left/right, height on

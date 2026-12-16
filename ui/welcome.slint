@@ -607,22 +607,6 @@ export component Welcome inherits Rectangle {
 
                 Rectangle {
                     height: header-row.preferred-height;
-                    TouchArea {
-                        enabled: root.compact;
-                        mouse-cursor: move;
-                        moved => {
-                            if (self.pressed) {
-                                root.dock-drag-move(self.absolute-position.x + self.mouse-x,
-                                                    self.absolute-position.y + self.mouse-y);
-                            }
-                        }
-                        pointer-event(ev) => {
-                            if (ev.kind == PointerEventKind.up) { root.dock-drag-end(); }
-                            // Grab taken away (popup, deactivation): end the gesture
-                            // anyway so no dock preview is stranded.
-                            else if (ev.kind == PointerEventKind.cancel) { root.dock-drag-end(); }
-                        }
-                    }
                     header-row := HorizontalLayout {
                         spacing: 8px;
                         if root.compact && root.dock-edge != "left" : CollapseButton {
