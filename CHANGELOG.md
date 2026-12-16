@@ -3,6 +3,11 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
+## [0.8.10] - 2026-12-16
+
+- **修复最小化恢复后窗口透明（Windows，真正的原因）。** 之前假设 Windows 最小化会发 0×0 的尺寸并把窗口标记为遮挡，实测 Windows 最小化时上报的是 **160×28** 这种很小的非零客户区尺寸，后端“零尺寸才失效渲染器”的判断从未触发。恢复时窗口表面已被 DWM 清空，但渲染器仍拿旧的整窗缓存做局部重绘，只有布局变化的部分被画出来，其余保持透明。现在最小化 / 恢复状态一变化就让渲染器失效、下一帧整窗重画；最小化期间也跳过渲染，不再把表面缩到 160×28 或提前消耗整窗重画标记。
+- **Fix transparent window after restoring from minimise (Windows, actual root cause).** The previous fix assumed Windows reports a minimised window as 0×0 and marks it occluded; in practice Windows reports a tiny non-zero client size (observed: 160×28), so the backend's zero-size invalidation never ran. On restore the window surface had been discarded by DWM while the renderer still reused its pre-minimise cache, repainting only the regions whose layout changed and leaving the rest transparent. The renderer is now invalidated whenever the minimised state changes so the next frame repaints the whole window, and frames while minimised are skipped so the surface is neither shrunk to 160×28 nor the pending full-repaint flag consumed early.
+
 ## [0.8.9] - 2026-12-16
 
 - **修复最小化恢复后仍有透明区域（Windows）。** 0.8.8 里“最小化后首帧整窗重画”的标记会被最小化期间定时刷新的重绘（资源面板每秒刷新）提前消耗掉，恢复时又退回只画脏区。现在窗口处于最小化状态时直接跳过渲染、不消耗标记，恢复后的第一帧才整窗重画。

@@ -51,16 +51,21 @@ Also the published 1.18.1 crate, with two fixes marked `MeatShell patch`:
   Touch Bar crash when a window closes (#488).
 - `lib.rs`: don't materialize windows the app never showed; on Wayland they
   would be mapped immediately and appear in the taskbar.
-- `renderer/sw.rs`: an occlusion invalidation (`occluded()`, also raised on the
-  zero-size resize Windows sends when minimising) now forces the next frame to
-  repaint the whole window. `render()` used to overwrite that with the
-  softbuffer buffer age, which still reported a reusable buffer, so only the
-  dirty rects were presented; on Windows the restored surface came back empty
-  and the previously hidden part of the window showed through as transparent.
-  `render()` also returns early without consuming that flag while
-  `winit::window::Window::is_minimized()` reports true: Slint keeps the last
-  non-zero size for a minimised window, so timer-driven redraws while
-  minimised would otherwise swallow the pending full repaint before restore.
+- `renderer/sw.rs`: an occlusion invalidation (`occluded()`) now forces the
+  next frame to repaint the whole window. `render()` used to overwrite that
+  with the softbuffer buffer age, which still reported a reusable buffer, so
+  only the dirty rects were presented; on Windows the restored surface comes
+  back empty and the previously hidden part of the window shows through as
+  transparent. `render()` also returns early without consuming that flag while
+  `winit::window::Window::is_minimized()` reports true, so frames requested
+  while minimised neither resize the surface to the tiny minimised size nor
+  swallow the pending full repaint.
+- `winitwindowadapter.rs`: invalidate the renderer through `occluded(true)`
+  whenever the window's minimised state changes (`window_state_event`). On
+  Windows a minimised window is reported as a small non-zero client size
+  (observed: 160x28), not 0x0, so the upstream zero-size occlusion heuristic
+  never fires; without this the restored frame reused the pre-minimise
+  surface and only repainted the regions whose layout had changed.
 
 Dropped as upstream in 1.18: the macOS DisplayLink fallback (1.18 probes the
 `displayLinkWithTarget:selector:` selector itself) and the focus-change

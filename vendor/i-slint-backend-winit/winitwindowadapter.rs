@@ -1130,9 +1130,18 @@ impl WinitWindowAdapter {
         let Some(winit_window) = self.winit_window_or_none.borrow().as_window() else { return };
 
         if let Some(minimized) = winit_window.is_minimized() {
-            self.minimized.set(minimized);
+            let was_minimized = self.minimized.replace(minimized);
             if minimized != self.window().is_minimized() {
                 self.window().set_minimized(minimized);
+            }
+            // MeatShell patch: Windows reports a minimised window as a small
+            // non-zero client size (for example 160x28) instead of 0x0, so the
+            // zero-size occlusion heuristic below never fires. Invalidate the
+            // renderer on a minimise/restore transition so the restored window
+            // repaints in full instead of only the dirty regions of a surface
+            // whose pixels were discarded while hidden.
+            if was_minimized != minimized {
+                self.renderer.occluded(true);
             }
         }
 
