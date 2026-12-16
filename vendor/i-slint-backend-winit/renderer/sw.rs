@@ -107,6 +107,15 @@ impl super::WinitCompatibleRenderer for WinitSoftwareRenderer {
 
         let winit_window = surface.window().clone();
 
+        // MeatShell patch: a minimised window keeps the last non-zero size in
+        // Slint (the zero-size resize is dropped), so timer-driven redraws
+        // while minimised still reach this function and would swallow the
+        // pending full repaint below. Present nothing while minimised and
+        // leave `force_full_repaint` armed for the first frame after restore.
+        if winit_window.is_minimized().unwrap_or(false) {
+            return Ok(DrawOutcome::Success);
+        }
+
         surface
             .resize(width, height)
             .map_err(|e| format!("Error resizing softbuffer surface: {e}"))?;

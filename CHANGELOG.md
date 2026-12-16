@@ -3,6 +3,13 @@
 All notable changes are documented here. 本文件记录所有重要变更。
 中英对照（中文在前，English after）.
 
+## [0.8.9] - 2026-12-16
+
+- **修复最小化恢复后仍有透明区域（Windows）。** 0.8.8 里“最小化后首帧整窗重画”的标记会被最小化期间定时刷新的重绘（资源面板每秒刷新）提前消耗掉，恢复时又退回只画脏区。现在窗口处于最小化状态时直接跳过渲染、不消耗标记，恢复后的第一帧才整窗重画。
+- **Fix remaining transparent regions after restoring from minimise (Windows).** The full-repaint flag added in 0.8.8 was consumed by redraws that happened while the window was still minimised (the resource sidebar refreshes every second), so the frame after restore went back to painting dirty regions only. Rendering is now skipped while minimised without consuming the flag, and the first frame after restore repaints the whole window.
+- **运行状态里主机和延迟分居左右。** `root@host` 靠左，延迟毫秒数靠右，中间用伸缩空白隔开。
+- **Status header: host and latency on opposite ends.** `root@host` stays left and the latency in milliseconds hugs the right edge, separated by a stretch spacer.
+
 ## [0.8.8] - 2026-12-16
 
 - **运行状态显示实时连接延迟。** 连接建立后，`root@host` 右边会显示以毫秒为单位的往返延迟，每 2 秒用一次 SSH keepalive 探测（不启动远端进程，只算网络 + 服务端 SSH 往返）。低于 100 ms 显示绿色，达到或超过显示红色；未连接、本地标签和连接中不显示。

@@ -57,6 +57,10 @@ Also the published 1.18.1 crate, with two fixes marked `MeatShell patch`:
   softbuffer buffer age, which still reported a reusable buffer, so only the
   dirty rects were presented; on Windows the restored surface came back empty
   and the previously hidden part of the window showed through as transparent.
+  `render()` also returns early without consuming that flag while
+  `winit::window::Window::is_minimized()` reports true: Slint keeps the last
+  non-zero size for a minimised window, so timer-driven redraws while
+  minimised would otherwise swallow the pending full repaint before restore.
 
 Dropped as upstream in 1.18: the macOS DisplayLink fallback (1.18 probes the
 `displayLinkWithTarget:selector:` selector itself) and the focus-change

@@ -268,17 +268,21 @@ component StatusBlock inherits Rectangle {
                     }
                 }
             }
+            if root.copied : Text {
+                text: @tr("Copied");
+                color: Theme.success; font-size: Theme.fs-sm;
+                vertical-alignment: center;
+            }
+            // Spacer: the host stays left, the round-trip latency hugs the
+            // right edge of the header row.
+            Rectangle { horizontal-stretch: 1; }
             if root.latency-ms >= 0 : Text {
                 // Live SSH round trip (keepalive ping). Green while the link is
                 // quick, red once the round trip gets long.
                 text: root.latency-ms + " ms";
                 color: root.latency-ms < 100 ? Theme.success : Theme.danger;
                 font-size: Theme.fs-sm;
-                vertical-alignment: center;
-            }
-            if root.copied : Text {
-                text: @tr("Copied");
-                color: Theme.success; font-size: Theme.fs-sm;
+                horizontal-alignment: right;
                 vertical-alignment: center;
             }
         }
